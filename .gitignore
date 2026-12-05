@@ -1,0 +1,8 @@
+out/
+dist/
+*.res
+*.exe
+*.zip
+missing-translations.txt
+res/app_256.png
+__pycache__/

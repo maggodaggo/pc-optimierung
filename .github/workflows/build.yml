@@ -1,0 +1,56 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install toolchain (Mono + MinGW-w64 windres)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends mono-complete binutils-mingw-w64-x86-64 python3 zip
+
+      - name: Build
+        run: ./build.sh
+
+      - name: Self-test (JSON interface, parameters, translations, order of measures)
+        run: PCOPT_MOCK=1 PCOPT_SELFTEST=1 mono out/PcOptimierung.exe
+
+      - name: Package
+        run: |
+          mkdir -p dist
+          cp out/PcOptimierung.exe script/PC_Optimierung_Konsole.ps1 dist/
+          cp README.md README.de.md LICENSE DISCLAIMER.md CHANGELOG.md THIRD_PARTY_NOTICES.md dist/
+          (cd dist && zip -q -r ../PcOptimierung.zip . && sha256sum PcOptimierung.exe PC_Optimierung_Konsole.ps1 > ../SHA256SUMS.txt)
+          cat SHA256SUMS.txt
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PcOptimierung
+          path: |
+            out/PcOptimierung.exe
+            PcOptimierung.zip
+            SHA256SUMS.txt
+
+      - name: Release
+        if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'release'
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            out/PcOptimierung.exe
+            PcOptimierung.zip
+            SHA256SUMS.txt
+          generate_release_notes: true

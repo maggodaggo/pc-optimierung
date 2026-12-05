@@ -1,0 +1,608 @@
+{
+ "Version": "3.4.0",
+ "Tweaks": [
+  {
+   "Id": "restore",
+   "Cat": "Wartung",
+   "Title": "Wiederherstellungspunkt + Registry-Sicherung",
+   "Hint": "Läuft immer zuerst. Zusätzlich wird jede einzelne Änderung in Rueckgaengig.cmd protokolliert.",
+   "On": true,
+   "Choices": []
+  },
+  {
+   "Id": "winget",
+   "Cat": "Wartung",
+   "Title": "Programme aktualisieren (winget, einzeln mit Schließen/Neuversuch)",
+   "Hint": "Aktualisiert alle über winget bekannten Programme einzeln. Läuft ein Programm, wird es nach Rückfrage geschlossen und danach wieder gestartet; klappt das Update nicht, wird nach Rückfrage erst über die vorhandene Version installiert, notfalls deinstalliert und neu installiert.",
+   "On": true,
+   "Choices": []
+  },
+  {
+   "Id": "wingettask",
+   "Cat": "Wartung",
+   "Title": "Winget-Auto-Update 5 Minuten nach jeder Anmeldung einrichten",
+   "Hint": "Legt die geplante Aufgabe \"Winget Auto-Update\" an (startet winget direkt in einem sichtbaren Fenster, keine versteckte PowerShell). Entfernen: schtasks /delete /tn \"Winget Auto-Update\" /f",
+   "On": false,
+   "Choices": []
+  },
+  {
+   "Id": "wingetswap",
+   "Cat": "Wartung",
+   "Title": "Normal installierte Programme finden, die sich gegen ein winget-Paket tauschen lassen",
+   "Hint": "Zeigt: bereits über winget aktualisierbar / tauschbar (winget kennt ein passendes Paket) / nicht in winget. Tausch je Programm nur nach Rückfrage: alte Installation entfernen, winget-Version installieren - danach aktualisiert winget das Programm.",
+   "On": false,
+   "Choices": []
+  },
+  {
+   "Id": "wingetlist",
+   "Cat": "Wartung",
+   "Title": "Installierte Programme: über winget verwaltet ja/nein (mit Typ, Bereich, Datum, Updates)",
+   "Hint": "Nur lesend. \"winget ja\" = winget erkennt und aktualisiert das Programm, egal wie es installiert wurde; \"nein\" = nur über den Hersteller. Liste auch als CSV im Sicherungsordner.",
+   "On": false,
+   "Choices": []
+  },
+  {
+   "Id": "vulnscan",
+   "Cat": "Wartung",
+   "Title": "Schwachstellen-Scan der installierten Programme (NVD, CVE.org/CISA, EPSS, KEV) mit Behebung über winget",
+   "Hint": "Gleicht installierte Programme und Versionen mit bekannten Schwachstellen ab (CVSS, EPSS, aktiv ausgenutzt). Behebung je Programm nach Rückfrage: Update, ältere Doppelinstallation entfernen, Tausch gegen winget-Paket oder Deinstallation. Braucht Internet; erster Lauf ohne NVD-API-Key einige Minuten.",
+   "On": false,
+   "Choices": []
+  },
+  {
+   "Id": "c_temp",
+   "Cat": "Aufräumen",
+   "Title": "Temp-Ordner (nur Dateien älter als 7 Tage)",
+   "Hint": "Benutzer-Temp, Windows\\Temp, INetCache. Programme, auf die ein Autostart-Eintrag zeigt, bleiben erhalten.",
+   "On": true,
+   "Choices": []
+  },
+  {
+   "Id": "c_wu",
+   "Cat": "Aufräumen",
+   "Title": "Windows-Update-Download-Cache + Delivery-Optimization-Cache",
+   "Hint": "",
+   "On": true,
+   "Choices": []
+  },
+  {
+   "Id": "c_wer",
+   "Cat": "Aufräumen",
+   "Title": "Fehlerberichte und Absturzabbilder",
+   "Hint": "",
+   "On": true,
+   "Choices": []
+  },
+  {
+   "Id": "c_cleanmgr",
+   "Cat": "Aufräumen",
+   "Title": "Windows-Datenträgerbereinigung (cleanmgr)",
+   "Hint": "Downloads-Ordner und Papierkorb werden bewusst NICHT ausgewählt. Die langsame Windows-Update-Bereinigung übernimmt der folgende WinSxS-Schritt.",
+   "On": true,
+   "Choices": []
+  },
+  {
+   "Id": "c_winsxs",
+   "Cat": "Aufräumen",
+   "Title": "Komponentenspeicher (WinSxS) bereinigen",
+   "Hint": "Kann einige Minuten dauern.",
+   "On": true,
+   "Choices": []
+  },
+  {
+   "Id": "c_dns",
+   "Cat": "Aufräumen",
+   "Title": "DNS-Cache leeren",
+   "Hint": "",
+   "On": true,
+   "Choices": []
+  },
+  {
+   "Id": "c_shader",
+   "Cat": "Aufräumen",
+   "Title": "Shader-Caches leeren (NVIDIA, AMD, DirectX)",
+   "Hint": "Sinnvoll nach Treiber-Update oder bei Rucklern. Spiele bauen die Caches neu auf (erster Start dauert länger).",
+   "On": false,
+   "Choices": []
+  },
+  {
+   "Id": "c_teams",
+   "Cat": "Aufräumen",
+   "Title": "Microsoft-Teams-Cache leeren",
+   "Hint": "Teams wird beendet, ggf. ist eine neue Anmeldung nötig.",
+   "On": false,
+   "Choices": []
+  },
+  {
+   "Id": "c_browser",
+   "Cat": "Aufräumen",
+   "Title": "Browser-Caches (Chrome, Edge, Brave, Firefox - alle Profile)",
+   "Hint": "Browser vorher schließen. Verlauf, Cookies und Kennwörter bleiben erhalten.",
+   "On": false,
+   "Choices": []
+  },
+  {
+   "Id": "c_bin",
+   "Cat": "Aufräumen",
+   "Title": "Papierkorb leeren",
+   "Hint": "",
+   "On": false,
+   "Choices": []
+  },
+  {
+   "Id": "c_reg",
+   "Cat": "Aufräumen",
+   "Title": "Verwaiste Registry-Einträge entfernen (Deinstallationseinträge, App-Pfade, SharedDLLs, Installer-Ordner)",
+   "Hint": "Nur Einträge, die auf nicht mehr vorhandene Programme, Dateien oder Ordner zeigen. Einträge in \"Installierte Apps\" erst nach Rückfrage; Klassen/COM/Dateizuordnungen werden nicht angefasst. Alles vorher als .reg gesichert.",
+   "On": true,
+   "Choices": []
+  },
+  {
+   "Id": "c_dead",
+   "Cat": "Aufräumen",
+   "Title": "Tote Autostart-Einträge suchen (Löschen nur nach Rückfrage)",
+   "Hint": "Run/RunOnce, Policies\\Run, Autostart-Ordner, Anmeldeaufgaben, rundll32 mit fehlender DLL. Solche Einträge verursachen Fehlermeldungen bei der Anmeldung.",
+   "On": true,
+   "Choices": []
+  },
+  {
+   "Id": "p_telemetry",
+   "Cat": "Datenschutz",
+   "Title": "Telemetrie auf Minimum, Telemetrie-Dienste und -Aufgaben aus",
+   "Hint": "",
+   "On": true,
+   "Choices": []
+  },
+  {
+   "Id": "p_ads",
+   "Cat": "Datenschutz",
+   "Title": "Werbe-ID, Tracking, App-Vorschläge und Tipps aus",
+   "Hint": "",
+   "On": true,
+   "Choices": []
+  },
+  {
+   "Id": "p_activity",
+   "Cat": "Datenschutz",
+   "Title": "Aktivitätsverlauf aus",
+   "Hint": "",
+   "On": true,
+   "Choices": []
+  },
+  {
+   "Id": "p_search",
+   "Cat": "Datenschutz",
+   "Title": "Websuche im Startmenü, Cortana, Copilot, Recall, Widgets aus",
+   "Hint": "Die lokale Windows-Suche bleibt unverändert.",
+   "On": true,
+   "Choices": []
+  },
+  {
+   "Id": "p_wer",
+   "Cat": "Datenschutz",
+   "Title": "Fehlerberichterstattung und P2P-Update-Verteilung aus",
+   "Hint": "",
+   "On": true,
+   "Choices": []
+  },
+  {
+   "Id": "s_disable",
+   "Cat": "Dienste",
+   "Title": "Deaktivieren: Karten, Demo, Remote-Registry, Fehlerberichte, Insider, Fax ...",
+   "Hint": "MapsBroker, RetailDemo, RemoteRegistry, WerSvc, wisvc, AJRouter, WMPNetworkSvc, Fax, RemoteAccess",
+   "On": true,
+   "Choices": []
+  },
+  {
+   "Id": "s_manual",
+   "Cat": "Dienste",
+   "Title": "Auf manuell: Xbox, Mixed Reality, Telefon, Smartcard, Hotspot, Standort ...",
+   "Hint": "Starten weiterhin bei Bedarf, belegen aber nicht mehr dauerhaft Speicher.",
+   "On": true,
+   "Choices": []
+  },
+  {
+   "Id": "s_sysmain",
+   "Cat": "Dienste",
+   "Title": "SysMain (Superfetch) deaktivieren",
+   "Hint": "Auf SSDs meist ohne messbaren Vorteil; kann Programmstarts sogar minimal verlangsamen. Hilft nur, wenn SysMain selbst Last erzeugt.",
+   "On": false,
+   "Choices": []
+  },
+  {
+   "Id": "s_spooler",
+   "Cat": "Dienste",
+   "Title": "Druckerspooler deaktivieren",
+   "Hint": "Nur, wenn nie gedruckt wird (auch kein PDF-Drucker).",
+   "On": false,
+   "Choices": []
+  },
+  {
+   "Id": "f_plan",
+   "Cat": "Leistung",
+   "Title": "Energieplan \"Ultimative Leistung\"",
+   "Hint": "",
+   "On": true,
+   "Choices": []
+  },
+  {
+   "Id": "f_cpu",
+   "Cat": "Leistung",
+   "Title": "Prozessor: volle Taktung, Turbo aggressiv, Core-Parking aus",
+   "Hint": "Min/Max 100 %, aktive Kühlung, Leistungspräferenz, Core-Parking aus. Laptops: nur Max 100 % und Turbo im Netzbetrieb (außer mit -LaptopAsDesktop bzw. Option Laptop wie Desktop).",
+   "On": true,
+   "Choices": []
+  },
+  {
+   "Id": "f_devpower",
+   "Cat": "Leistung",
+   "Title": "Geräte-Stromsparen aus: USB-Suspend, PCIe-ASPM, Festplatten-Standby",
+   "Hint": "Verhindert Aussetzer bei USB-Geräten und Latenzspitzen bei NVMe/Grafikkarte. Kostet im Leerlauf ein paar Watt.",
+   "On": true,
+   "Choices": []
+  },
+  {
+   "Id": "f_throttle",
+   "Cat": "Leistung",
+   "Title": "Power-Throttling für Hintergrundprogramme aus",
+   "Hint": "Windows bremst sonst Fenster im Hintergrund (EcoQoS) - spürbar bei Rendering, Kompilieren, VMs im Hintergrund.",
+   "On": true,
+   "Choices": []
+  },
+  {
+   "Id": "f_visual",
+   "Cat": "Leistung",
+   "Title": "Oberfläche beschleunigen: Menüverzögerung, Animationen, Transparenz, Autostart-Verzögerung",
+   "Hint": "",
+   "On": true,
+   "Choices": []
+  },
+  {
+   "Id": "f_visualmax",
+   "Cat": "Leistung",
+   "Title": "Visuelle Effekte komplett auf \"Optimale Leistung\"",
+   "Hint": "Schaltet zusätzlich Schatten, Einblenden und Aero Peek ab. Schriftglättung und Miniaturansichten bleiben. Geschmackssache.",
+   "On": false,
+   "Choices": []
+  },
+  {
+   "Id": "f_fs",
+   "Cat": "Leistung",
+   "Title": "Dateisystem: Last-Access-Zeitstempel aus, TRIM sicherstellen",
+   "Hint": "",
+   "On": true,
+   "Choices": []
+  },
+  {
+   "Id": "f_browserbg",
+   "Cat": "Leistung",
+   "Title": "Edge/Chrome: Start-Boost und Hintergrundbetrieb nach dem Schließen aus",
+   "Hint": "Spart RAM und Hintergrundprozesse. Setzt Richtlinien - der Browser zeigt dann \"Von Ihrer Organisation verwaltet\".",
+   "On": true,
+   "Choices": []
+  },
+  {
+   "Id": "f_bgapps",
+   "Cat": "Leistung",
+   "Title": "Store-Apps im Hintergrund generell verbieten",
+   "Hint": "Achtung: Apps wie WhatsApp, neues Outlook oder Smartphone-Link zeigen dann keine Benachrichtigungen mehr, wenn sie geschlossen sind.",
+   "On": false,
+   "Choices": []
+  },
+  {
+   "Id": "f_mmcss",
+   "Cat": "Leistung",
+   "Title": "Multimedia-Scheduler: mehr CPU-Anteil für Spiele/Audio",
+   "Hint": "SystemResponsiveness 10 statt 20, Task \"Games\" mit hoher Priorität. Wirkung ist umstritten und meist nicht messbar.",
+   "On": false,
+   "Choices": []
+  },
+  {
+   "Id": "f_hiber",
+   "Cat": "Leistung",
+   "Title": "Ruhezustand und Schnellstart abschalten",
+   "Hint": "Gibt mehrere GB frei (hiberfil.sys). Jeder Start ist dann ein echter Kaltstart - behebt auch \"ewige\" Laufzeiten ohne Neustart.",
+   "On": false,
+   "Choices": []
+  },
+  {
+   "Id": "f_hpet",
+   "Cat": "Leistung",
+   "Title": "HPET-Gerät im Geräte-Manager deaktivieren",
+   "Hint": "Windows nutzt ohnehin den TSC; Effekt meist nicht messbar. Die Boot-Konfiguration (bcdedit/BitLocker) wird nicht angefasst.",
+   "On": false,
+   "Choices": []
+  },
+  {
+   "Id": "f_clearpf",
+   "Cat": "Leistung",
+   "Title": "Auslagerungsdatei beim Herunterfahren löschen",
+   "Hint": "Sicherheits-, KEINE Leistungseinstellung: das Herunterfahren dauert dadurch deutlich länger.",
+   "On": false,
+   "Choices": []
+  },
+  {
+   "Id": "f_trim",
+   "Cat": "Leistung",
+   "Title": "Laufwerke jetzt optimieren (TRIM bzw. Defragmentierung)",
+   "Hint": "",
+   "On": false,
+   "Choices": []
+  },
+  {
+   "Id": "g_mode",
+   "Cat": "Spiele / Grafik",
+   "Title": "Spielmodus an, Hintergrundaufzeichnung (Game DVR) aus",
+   "Hint": "Die Xbox Game Bar selbst bleibt nutzbar (Win+G), nur die Daueraufzeichnung im Hintergrund wird abgeschaltet.",
+   "On": true,
+   "Choices": []
+  },
+  {
+   "Id": "g_windowed",
+   "Cat": "Spiele / Grafik",
+   "Title": "Optimierungen für Spiele im Fenstermodus + variable Aktualisierungsrate",
+   "Hint": "Entspricht Einstellungen > Anzeige > Grafik. Senkt die Latenz bei DX10/11-Spielen im (randlosen) Fenster.",
+   "On": true,
+   "Choices": []
+  },
+  {
+   "Id": "g_hags",
+   "Cat": "Spiele / Grafik",
+   "Title": "Hardwarebeschleunigte GPU-Planung (HAGS) aktivieren",
+   "Hint": "Braucht GTX 1000 / RX 5600 oder neuer und aktuellen Treiber. Voraussetzung für DLSS Frame Generation (nur RTX 40/50 - RTX 20/30 haben keine Frame Generation). Neustart nötig.",
+   "On": false,
+   "Choices": []
+  },
+  {
+   "Id": "g_hvci",
+   "Cat": "Spiele / Grafik",
+   "Title": "Speicher-Integrität (Kernisolierung/HVCI) abschalten  -  SICHERHEITSFUNKTION",
+   "Hint": "Bringt in Spielen messbar mehr FPS (typisch 3-10 %), senkt aber den Schutz vor Kernel-Schadcode. Auf Firmenrechnern nicht empfohlen. Neustart nötig.",
+   "On": false,
+   "Choices": []
+  },
+  {
+   "Id": "n_tcp",
+   "Cat": "Netzwerk",
+   "Title": "TCP auf bewährte Werte: Autotuning normal, RSS an, Heuristik aus",
+   "Hint": "Windows 11 bringt gute Standardwerte mit; hier wird nur sichergestellt, dass kein \"Tuning-Tool\" sie verstellt hat.",
+   "On": true,
+   "Choices": []
+  },
+  {
+   "Id": "n_smb",
+   "Cat": "Netzwerk",
+   "Title": "Netzwerk-Drosselung bei Multimedia aus, SMB ohne Bandbreitenbremse",
+   "Hint": "Hilft bei Netzlaufwerken/NAS und parallelem Streaming.",
+   "On": true,
+   "Choices": []
+  },
+  {
+   "Id": "n_power",
+   "Cat": "Netzwerk",
+   "Title": "WLAN auf maximale Leistung, EEE/Green-Ethernet der Netzwerkkarte aus",
+   "Hint": "",
+   "On": true,
+   "Choices": []
+  },
+  {
+   "Id": "n_sleep",
+   "Cat": "Netzwerk",
+   "Title": "Netzwerkadapter nie in den Ruhezustand schicken",
+   "Hint": "Hilft bei LAN-/WLAN-Abbrüchen, kostet auf Laptops Akku. Neustart nötig.",
+   "On": false,
+   "Choices": []
+  },
+  {
+   "Id": "n_dns",
+   "Cat": "Netzwerk",
+   "Title": "DNS-Server mit verschlüsselten Anfragen (DoH)",
+   "Hint": "Gilt für alle aktiven physischen Adapter.",
+   "On": false,
+   "Choices": [
+    "Cloudflare 1.1.1.1",
+    "Quad9 9.9.9.9 (mit Schadseiten-Filter)",
+    "Google 8.8.8.8"
+   ]
+  },
+  {
+   "Id": "n_nagle",
+   "Cat": "Netzwerk",
+   "Title": "Nagle-Algorithmus aus (TcpAckFrequency/TCPNoDelay)",
+   "Hint": "Nur für ältere Online-Spiele mit TCP relevant; die meisten aktuellen Spiele nutzen UDP. Neustart nötig.",
+   "On": false,
+   "Choices": []
+  },
+  {
+   "Id": "n_exp",
+   "Cat": "Netzwerk",
+   "Title": "Experimentell: RSC aus, ECN an",
+   "Hint": "Für Gigabit-LAN/NAS; etwas mehr CPU-Last.",
+   "On": false,
+   "Choices": []
+  },
+  {
+   "Id": "n_report",
+   "Cat": "Netzwerk",
+   "Title": "WLAN-Diagnosebericht erstellen und öffnen",
+   "Hint": "",
+   "On": false,
+   "Choices": []
+  },
+  {
+   "Id": "n_reset",
+   "Cat": "Netzwerk",
+   "Title": "Netzwerkstack komplett zurücksetzen (Winsock/IP)",
+   "Hint": "Notfallmaßnahme: setzt auch statische IP-Adressen zurück. Neustart nötig.",
+   "On": false,
+   "Choices": []
+  },
+  {
+   "Id": "k_explorer",
+   "Cat": "Komfort",
+   "Title": "Explorer: Datei-Endungen zeigen, Start in \"Dieser PC\", Galerie ausblenden",
+   "Hint": "",
+   "On": false,
+   "Choices": []
+  },
+  {
+   "Id": "k_taskbar",
+   "Cat": "Komfort",
+   "Title": "Taskleiste: Sekunden in der Uhr, \"Task beenden\" im Rechtsklick-Menü",
+   "Hint": "",
+   "On": false,
+   "Choices": []
+  },
+  {
+   "Id": "k_menu",
+   "Cat": "Komfort",
+   "Title": "Klassisches Rechtsklick-Menü wie unter Windows 10",
+   "Hint": "",
+   "On": false,
+   "Choices": []
+  },
+  {
+   "Id": "k_longpath",
+   "Cat": "Komfort",
+   "Title": "Lange Dateipfade über 260 Zeichen erlauben",
+   "Hint": "",
+   "On": false,
+   "Choices": []
+  },
+  {
+   "Id": "k_keys",
+   "Cat": "Komfort",
+   "Title": "Einrastfunktion und andere Tastatur-Hilfen (5x Umschalt) abschalten",
+   "Hint": "",
+   "On": false,
+   "Choices": []
+  },
+  {
+   "Id": "k_godmode",
+   "Cat": "Komfort",
+   "Title": "God-Mode-Ordner (alle Einstellungen) auf dem Desktop anlegen",
+   "Hint": "",
+   "On": false,
+   "Choices": []
+  },
+  {
+   "Id": "k_restart",
+   "Cat": "Komfort",
+   "Title": "Explorer neu starten, damit die Änderungen sichtbar werden",
+   "Hint": "",
+   "On": false,
+   "Choices": []
+  },
+  {
+   "Id": "x_apps",
+   "Cat": "Apps",
+   "Title": "Vorinstallierte Apps für alle Benutzer entfernen",
+   "Hint": "Bing News/Wetter/Suche, Hilfe, Tipps, Office-Hub, Solitaire, Kontakte, Feedback-Hub, Power Automate, Cortana, Clipchamp, Mixed Reality, 3D-Viewer, Skype, Copilot-App, Karten, Dev Home, Candy Crush, TikTok, Disney, Facebook, Instagram, Spotify, Netflix, Prime Video, LinkedIn, Twitter.  NICHT entfernt: Teams, Store, Rechner, Fotos, Editor, Paint, Medienplayer, Xbox, Smartphone-Link, Outlook, Kurznotizen, Snipping Tool. - NICHT über Rueckgaengig.cmd umkehrbar (Apps bei Bedarf im Microsoft Store neu installieren).",
+   "On": false,
+   "Choices": []
+  },
+  {
+   "Id": "nv_base",
+   "Cat": "NVIDIA",
+   "Title": "Treiberprofil global: Low Latency an, Shader-Cache unbegrenzt, Ansel aus",
+   "Hint": "Entspricht der NVIDIA-Systemsteuerung (3D-Einstellungen global). Spiele mit NVIDIA Reflex nutzen automatisch Reflex statt Low Latency.",
+   "On": true,
+   "Choices": []
+  },
+  {
+   "Id": "nv_power",
+   "Cat": "NVIDIA",
+   "Title": "Energieverwaltung der Grafikkarte (global)",
+   "Hint": "\"Maximale Leistung\" hält den Takt auch am Desktop hoch: mehr Strom, Wärme und Lüfter. Für Spiele-PCs sinnvoll, auf Laptops nicht.",
+   "On": false,
+   "Choices": [
+    "Maximale Leistung bevorzugen",
+    "Normal (Treiberstandard)"
+   ]
+  },
+  {
+   "Id": "nv_dlss",
+   "Cat": "NVIDIA",
+   "Title": "DLSS: neueste installierte DLSS-Version und Preset erzwingen (Super Resolution + Ray Reconstruction)",
+   "Hint": "Wirkt in Spielen mit DLSS 2 oder neuer, manche Spiele sperren den Override; bei Anti-Cheat-Spielen erst testen. RTX 20/30: keine Frame Generation.",
+   "On": false,
+   "Choices": [
+    "Neueste Version, empfohlenes Preset",
+    "Neueste Version, Preset K (Transformer Gen 1, auf RTX 30 günstiger als Gen 2)",
+    "Override aus (Spiel entscheidet)"
+   ]
+  },
+  {
+   "Id": "nv_tex",
+   "Cat": "NVIDIA",
+   "Title": "Texturfilterung - Qualität: Hohe Leistung",
+   "Hint": "Kaum sichtbarer Unterschied, wenige Prozent mehr FPS. Empfehlung aus PC-Tuning - selbst vergleichen.",
+   "On": false,
+   "Choices": []
+  },
+  {
+   "Id": "nv_gui",
+   "Cat": "NVIDIA",
+   "Title": "NVIDIA Profile Inspector öffnen (Einstellungen pro Spiel von Hand)",
+   "Hint": "",
+   "On": false,
+   "Choices": []
+  },
+  {
+   "Id": "r_host",
+   "Cat": "Remote Desktop",
+   "Title": "Dieser PC als RDP-Ziel: 60 FPS, Grafikkarte, H.264/AVC 444 mit Hardware-Kodierung, UDP, Umleitungen",
+   "Hint": "Standard sind 30 FPS und Software-Rendering. Wirkt nach Neustart. Gesperrte Umleitungen (Zwischenablage, Laufwerke, Drucker, Audio ...) werden angezeigt und nur nach Rückfrage freigegeben. Auf Domänen-PCs kann eine GPO die Werte überschreiben.",
+   "On": false,
+   "Choices": []
+  },
+  {
+   "Id": "r_client",
+   "Cat": "Remote Desktop",
+   "Title": "Dieser PC als RDP-Client: UDP sicherstellen, optimierte .rdp-Datei auf dem Desktop",
+   "Hint": "Fragt nach dem Zielrechner und legt eine Verbindungsdatei mit Netzwerk-Autoerkennung, 32 Bit Farbe und dynamischer Auflösung an. Zwischenablage, Ton, Smartcard und Windows Hello/Passkeys sind immer an; Laufwerke, Drucker, Mikrofon/Kamera und Plug-and-Play-Geräte werden abgefragt.",
+   "On": false,
+   "Choices": []
+  },
+  {
+   "Id": "r_check",
+   "Cat": "Remote Desktop",
+   "Title": "Prüfung: RDP-Einstellungen, Umleitungen und letzte Sitzungen (UDP/TCP, AVC 444, Hardware-Kodierung)",
+   "Hint": "",
+   "On": true,
+   "Choices": []
+  },
+  {
+   "Id": "hw_check",
+   "Cat": "Komponenten",
+   "Title": "Prüfung: PCIe-Lanes/-Generation, MSI, geteilte IRQs, Resizable BAR, RAM-Takt (ändert nichts)",
+   "Hint": "",
+   "On": true,
+   "Choices": []
+  },
+  {
+   "Id": "hw_msi",
+   "Cat": "Komponenten",
+   "Title": "Message Signaled Interrupts (MSI) für die Grafikkarte einschalten",
+   "Hint": "Hilft vor allem, wenn die Grafikkarte einen IRQ mit anderen Geräten teilt (siehe Prüfung). RTX 30 nutzen meist schon MSI. Neustart nötig, Wirkung selbst messen.",
+   "On": false,
+   "Choices": []
+  },
+  {
+   "Id": "hw_timer",
+   "Cat": "Komponenten",
+   "Title": "Timer-Anfragen wieder global wirken lassen (GlobalTimerResolutionRequests)",
+   "Hint": "Nur Windows 11. Bringt nur etwas zusammen mit Tools, die die Auflösung anheben (z. B. SetTimerResolution); erhöht die Grundlast. PC-Tuning empfiehlt eher RTSS als FPS-Limiter.",
+   "On": false,
+   "Choices": []
+  },
+  {
+   "Id": "repair",
+   "Cat": "Wartung",
+   "Title": "Systemreparatur (DISM RestoreHealth + SFC) - läuft immer zuletzt",
+   "Hint": "Dauert 10-30 Minuten. Nur nötig bei Abstürzen, defekten Updates oder beschädigten Systemdateien. DISM braucht Internet (Windows Update).",
+   "On": false,
+   "Choices": []
+  }
+ ]
+}
