@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Baut PC-Optimierung unter Linux (Mono + MinGW-w64 windres) zu einer einzelnen Windows-EXE.
-# Benötigt: mono-complete (mcs), binutils-mingw-w64-x86-64 (windres), python3
+# Benötigt: mono-complete (mcs), binutils- und gcc-mingw-w64-x86-64 (windres + Präprozessor), python3
 set -euo pipefail
 cd "$(dirname "$0")"
 mkdir -p out

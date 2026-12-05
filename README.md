@@ -255,7 +255,7 @@ No telemetry. Network connections are only made by the respective measures (wing
 The EXE is built on Linux with Mono and MinGW (same as the GitHub workflow):
 
 ```bash
-sudo apt-get install mono-complete binutils-mingw-w64-x86-64 python3
+sudo apt-get install mono-complete binutils-mingw-w64-x86-64 gcc-mingw-w64-x86-64 python3
 ./build.sh                                   # -> out/PcOptimierung.exe
 PCOPT_MOCK=1 PCOPT_SELFTEST=1 mono out/PcOptimierung.exe   # self-test
 PCOPT_MOCK=1 mono out/PcOptimierung.exe                    # UI with simulated script (for screenshots)

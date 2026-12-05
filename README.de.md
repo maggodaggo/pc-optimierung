@@ -255,7 +255,7 @@ Keine Telemetrie. Verbindungen gibt es nur bei den jeweiligen Maßnahmen (winget
 Die EXE wird unter Linux mit Mono und MinGW gebaut (wie im GitHub-Workflow):
 
 ```bash
-sudo apt-get install mono-complete binutils-mingw-w64-x86-64 python3
+sudo apt-get install mono-complete binutils-mingw-w64-x86-64 gcc-mingw-w64-x86-64 python3
 ./build.sh                                   # -> out/PcOptimierung.exe
 PCOPT_MOCK=1 PCOPT_SELFTEST=1 mono out/PcOptimierung.exe   # Selbsttest
 PCOPT_MOCK=1 mono out/PcOptimierung.exe                    # Oberfläche mit simuliertem Skript (für Screenshots)

@@ -21,7 +21,7 @@ jobs:
       - name: Install toolchain (Mono + MinGW-w64 windres)
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends mono-complete binutils-mingw-w64-x86-64 python3 zip
+          sudo apt-get install -y --no-install-recommends mono-complete binutils-mingw-w64-x86-64 gcc-mingw-w64-x86-64 python3 zip
 
       - name: Build
         run: ./build.sh
